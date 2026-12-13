@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import DeviceInfo from 'react-native-device-info';
 
 import AppUpdateDialog from './AppUpdateDialog';
 import { useAppUpdateChecker } from './useAppUpdateChecker';
@@ -19,7 +20,10 @@ const AppUpdateChecker = () => {
     }
   }, [ignoreVersion, versionTag]);
 
+  // The personal build is a separate app. An official update would be installed
+  // over the official app instead, so don't offer it here.
   if (
+    DeviceInfo.getBundleId().endsWith('.pribadi') ||
     !isNewVersion ||
     !latestRelease ||
     dismissedVersion === latestRelease.tag_name
