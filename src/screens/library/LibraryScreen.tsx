@@ -30,6 +30,7 @@ import {
   TopTabBar,
 } from '@components/index';
 import { LibraryView } from './components/LibraryListView';
+import AddCategoryModal from '@screens/Categories/components/AddCategoryModal';
 import LibraryBottomSheet from './components/LibraryBottomSheet/LibraryBottomSheet';
 import { Banner } from './components/Banner';
 import { Actionbar } from '@components/Actionbar/Actionbar';
@@ -50,7 +51,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SourceScreenSkeletonLoading from '@screens/browse/loadingAnimation/SourceScreenSkeletonLoading';
 import { Row } from '@components/Common';
 import { LibraryScreenProps } from '@navigators/types';
-import { History, NovelInfo } from '@database/types';
+import { Category, History, NovelInfo } from '@database/types';
 import * as DocumentPicker from 'expo-document-picker';
 import { backgroundTasks } from '@services/backgroundTasks';
 import useImport from '@hooks/persisted/useImport';
@@ -90,6 +91,7 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
     library,
     categories,
     refetchLibrary,
+    refreshCategories,
     isLoading,
     error: libraryError,
     settings: {
@@ -129,6 +131,23 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
       }
     },
     [categories, setLibrarySettings],
+  );
+
+  const {
+    value: addCategoryVisible,
+    setTrue: showAddCategory,
+    setFalse: closeAddCategory,
+  } = useBoolean();
+
+  const handleCategoryCreated = useCallback(
+    async (created?: Category) => {
+      await refreshCategories();
+      if (created) {
+        setSelectedCategoryId(created.id);
+        setLibrarySettings({ lastUsedCategoryId: created.id });
+      }
+    },
+    [refreshCategories, setLibrarySettings],
   );
 
   const {
@@ -216,28 +235,43 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
   const renderTabBar = useCallback(
     (props: SceneRendererProps & { navigationState: State }) => {
       return categories.length ? (
-        <TopTabBar
-          {...props}
-          scrollEnabled
-          indicatorStyle={styles.tabBarIndicator}
+        <View
           style={[
+            styles.tabBarRow,
             {
               backgroundColor: theme.surface,
               borderBottomColor: theme.outlineVariant,
             },
-            styles.tabBar,
           ]}
-          tabStyle={styles.tabStyle}
-          gap={8}
-          inactiveColor={theme.secondary}
-          activeColor={theme.primary}
-          android_ripple={{ color: theme.rippleColor }}
-        />
+        >
+          <View style={styles.tabBarContainer}>
+            <TopTabBar
+              {...props}
+              scrollEnabled
+              indicatorStyle={styles.tabBarIndicator}
+              style={[{ backgroundColor: theme.surface }, styles.tabBar]}
+              tabStyle={styles.tabStyle}
+              gap={8}
+              inactiveColor={theme.secondary}
+              activeColor={theme.primary}
+              android_ripple={{ color: theme.rippleColor }}
+            />
+          </View>
+          <Button
+            compact
+            icon="plus"
+            title={getString('categories.newLibrary')}
+            onPress={showAddCategory}
+          />
+        </View>
       ) : null;
     },
     [
       categories.length,
+      showAddCategory,
       styles.tabBar,
+      styles.tabBarContainer,
+      styles.tabBarRow,
       styles.tabBarIndicator,
       styles.tabStyle,
       theme.outlineVariant,
@@ -594,6 +628,11 @@ const LibraryScreen = ({ navigation }: LibraryScreenProps) => {
         onConfirm={deleteSelected}
         onDismiss={closeRemovalConfirmation}
       />
+      <AddCategoryModal
+        visible={addCategoryVisible}
+        closeModal={closeAddCategory}
+        onSuccess={handleCategoryCreated}
+      />
       <SetCategoryModal
         novelIds={selectedNovelIds}
         closeModal={closeSetCategoryModal}
@@ -643,8 +682,15 @@ function createStyles(theme: ThemeColors) {
       margin: 16,
     },
     tabBar: {
-      borderBottomWidth: 1,
       elevation: 0,
+    },
+    tabBarContainer: {
+      flex: 1,
+    },
+    tabBarRow: {
+      alignItems: 'center',
+      borderBottomWidth: 1,
+      flexDirection: 'row',
     },
     tabBarIndicator: {
       backgroundColor: theme.primary,

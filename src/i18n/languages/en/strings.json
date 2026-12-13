@@ -356,6 +356,7 @@
     "emptyMsg": "You have no categories. Tap the plus button to create one for organizing your library",
     "header": "Edit categories",
     "local": "Local",
+    "newLibrary": "Library",
     "setCategories": "Set categories",
     "setModalEmptyMsg": "You have no categories. Tap the Edit button to create one for organizing your library"
   },

@@ -311,6 +311,7 @@ export interface StringMap {
   'categories.emptyMsg': 'string';
   'categories.header': 'string';
   'categories.local': 'string';
+  'categories.newLibrary': 'string';
   'categories.setCategories': 'string';
   'categories.setModalEmptyMsg': 'string';
   'repositories.disable': 'string';

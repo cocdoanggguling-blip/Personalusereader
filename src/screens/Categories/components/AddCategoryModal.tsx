@@ -19,7 +19,7 @@ interface AddCategoryModalProps {
   category?: Category;
   visible: boolean;
   closeModal: () => void;
-  onSuccess: () => void;
+  onSuccess: (createdCategory?: Category) => void;
 }
 
 const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
@@ -36,8 +36,8 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
     setCategoryName('');
     closeModal();
   }
-  function finalize() {
-    onSuccess();
+  function finalize(createdCategory?: Category) {
+    onSuccess(createdCategory);
     close();
   }
 
@@ -72,10 +72,10 @@ const AddCategoryModal: React.FC<AddCategoryModalProps> = ({
             } else {
               if (isEditMode && category) {
                 await updateCategory(category.id, normalizedName);
+                finalize();
               } else {
-                await createCategory(normalizedName);
+                finalize(await createCategory(normalizedName));
               }
-              finalize();
             }
           }}
         >
