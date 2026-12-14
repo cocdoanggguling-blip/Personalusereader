@@ -1,3 +1,4 @@
+import DownloadModeDialog from '@components/DownloadModeDialog/DownloadModeDialog';
 import { useEffect } from 'react';
 
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
@@ -136,6 +137,7 @@ const MainNavigator = () => {
       <LibraryContextProvider>
         <HideSplashWhenLibraryReady />
         <AppUpdateChecker />
+        <DownloadModeDialog />
         <Stack.Navigator
           screenOptions={{
             animation: 'none',

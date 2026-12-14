@@ -122,6 +122,8 @@ export type DownloadChapterTask = {
      */
     novelId?: number;
     chapters: ChapterDownload[];
+    /** Language code; chapters are translated before they are saved. */
+    translateTo?: string;
   };
 };
 

@@ -8,6 +8,24 @@ const REQUEST_TIMEOUT_MS = 5000;
 const MAX_BACKOFF_MS = 8000;
 const MAX_CACHED_QUERIES = 200;
 const SUGGESTION_LIMIT = 6;
+const LOCAL_SUGGESTION_LIMIT = 5;
+
+/** Matches that start with the query come first. */
+const matchFilterOptions = (
+  options: readonly FilterOption[],
+  query: string,
+): FilterOption[] => {
+  const needle = query.toLowerCase();
+  const starts: FilterOption[] = [];
+  const contains: FilterOption[] = [];
+  for (const option of options) {
+    const at = option.label.toLowerCase().indexOf(needle);
+    if (at === 0) starts.push(option);
+    else if (at > 0) contains.push(option);
+    if (starts.length === LOCAL_SUGGESTION_LIMIT) break;
+  }
+  return starts.concat(contains).slice(0, LOCAL_SUGGESTION_LIMIT);
+};
 
 // Session cache of suggestions so re-typed queries don't refetch.
 const suggestionsCache = new Map<string, FilterOption[]>();
@@ -67,6 +85,7 @@ export const useFilterSuggestions = (
   filterKey: string,
   query: string,
   onSelect: (option: FilterOption) => void,
+  options?: readonly FilterOption[],
 ): FilterSuggestionsResult => {
   const [resolved, setResolved] = useState<ResolvedSuggestions>({
     key: '',
@@ -84,7 +103,8 @@ export const useFilterSuggestions = (
   const failuresRef = useRef(0);
 
   const trimmedQuery = query.trim();
-  const isActive = trimmedQuery.length >= MIN_QUERY_LENGTH;
+  const isLocal = !!options;
+  const isActive = trimmedQuery.length >= (isLocal ? 1 : MIN_QUERY_LENGTH);
   const key = cacheKey(pluginId, filterKey, trimmedQuery);
 
   // Backoff is per target; a different plugin/filter starts fresh.
@@ -94,7 +114,7 @@ export const useFilterSuggestions = (
 
   useEffect(() => {
     const requestId = ++requestIdRef.current;
-    if (trimmedQuery.length < MIN_QUERY_LENGTH) {
+    if (isLocal || trimmedQuery.length < MIN_QUERY_LENGTH) {
       return;
     }
     // The cache is read during render, so a hit means nothing to fetch.
@@ -135,20 +155,22 @@ export const useFilterSuggestions = (
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [pluginId, filterKey, key, trimmedQuery]);
+  }, [pluginId, filterKey, isLocal, key, trimmedQuery]);
 
   const cached = isActive ? suggestionsCache.get(key) : undefined;
   const isCurrent = resolved.key === key;
-  const suggestions = isActive
-    ? isCurrent
-      ? resolved.suggestions
-      : (cached ?? [])
-    : [];
+  const suggestions = !isActive
+    ? []
+    : options
+      ? matchFilterOptions(options, trimmedQuery)
+      : isCurrent
+        ? resolved.suggestions
+        : (cached ?? []);
 
   return {
     suggestions,
     isVisible: isFocused && !isSuppressed && suggestions.length > 0,
-    isLoading: isActive && !isCurrent && !cached,
+    isLoading: isActive && !isLocal && !isCurrent && !cached,
     dismiss,
     onFocus: () => {
       setIsFocused(true);

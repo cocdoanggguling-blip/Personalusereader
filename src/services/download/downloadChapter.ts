@@ -17,6 +17,8 @@ import type {
 import NativeFile from '@modules/native-file';
 import { eq } from 'drizzle-orm';
 import { parseDownloadCheckpoint } from './downloadCheckpoint';
+import { getTranslationSettings } from '@services/translation/settings';
+import { translateHtml } from '@services/translation/translate';
 
 const createChapterFolder = async (
   path: string,
@@ -64,7 +66,7 @@ const downloadFiles = async (
   await NativeFile.writeFile(folder + '/index.html', loadedCheerio.html());
 };
 
-const downloadChapter = async (chapterId: number) => {
+const downloadChapter = async (chapterId: number, translateTo?: string) => {
   const chapter = await getChapter(chapterId);
   if (!chapter) {
     throw new Error('Chapter not found with id: ' + chapterId);
@@ -82,7 +84,15 @@ const downloadChapter = async (chapterId: number) => {
   }
   const chapterText = await plugin.parseChapter(chapter.path);
   if (chapterText && chapterText.length) {
-    await downloadFiles(chapterText, plugin, novel.id, chapter.id);
+    const { provider, targetLanguage, downloadMode } = getTranslationSettings();
+    const language =
+      translateTo ??
+      (downloadMode === 'translate' ? targetLanguage : undefined);
+    // A failed translation fails the download, so it can be tried again.
+    const content = language
+      ? await translateHtml(chapterText, provider, language)
+      : chapterText;
+    await downloadFiles(content, plugin, novel.id, chapter.id);
 
     await dbManager.write(async tx => {
       tx.update(chapterSchema)
@@ -112,9 +122,11 @@ export const downloadChapters = async (
   {
     novelName,
     chapters,
+    translateTo,
   }: {
     novelName: string;
     chapters: { chapterId: number; chapterName: string }[];
+    translateTo?: string;
   },
   setMeta: TaskProgressUpdater,
   context: BackgroundTaskExecutionContext,
@@ -144,7 +156,7 @@ export const downloadChapters = async (
     }));
 
     try {
-      await downloadChapter(chapter.chapterId);
+      await downloadChapter(chapter.chapterId, translateTo);
     } catch (error) {
       if (isRateLimitError(error)) {
         await sleep(Math.max(getChapterDownloadCooldownMs() * 2, 3500));
@@ -157,7 +169,7 @@ export const downloadChapters = async (
           }`,
         }));
         try {
-          await downloadChapter(chapter.chapterId);
+          await downloadChapter(chapter.chapterId, translateTo);
         } catch (retryError) {
           recordFailure(retryError);
         }

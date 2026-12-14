@@ -56,6 +56,7 @@ interface FilterSuggestionOverlayProps {
   suggestions: FilterOption[];
   theme: ThemeColors;
   visible: boolean;
+  preferAbove?: boolean;
 }
 
 /**
@@ -70,6 +71,7 @@ const FilterSuggestionOverlay: React.FC<FilterSuggestionOverlayProps> = ({
   suggestions,
   theme,
   visible,
+  preferAbove,
 }) => {
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
@@ -108,6 +110,7 @@ const FilterSuggestionOverlay: React.FC<FilterSuggestionOverlayProps> = ({
         bottom: Math.max(insets.bottom, keyboardHeight),
       },
       screen: { height: screenHeight, width: screenWidth },
+      preferAbove,
     });
 
   return (
@@ -173,6 +176,7 @@ interface MultiTextFilterProps {
   pluginId: string;
   filterKey: string;
   autocomplete?: boolean;
+  options?: readonly FilterOption[];
   registerDismiss: (dismiss: () => void) => () => void;
   theme: ThemeColors;
 }
@@ -184,25 +188,38 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
   pluginId,
   filterKey,
   autocomplete,
+  options,
   registerDismiss,
   theme,
 }) => {
   const [input, setInput] = useState('');
-
-  // Commit on submit, split pasted newlines, commas stay literal.
-  const commit = (rawText: string) => {
-    const next = addMultiTextValues(value, rawText.split('\n'));
+  const hasSuggestions = autocomplete || !!options;
+  // With a tag list the chips show labels while the plugin receives values.
+  const labelOf = (chip: string) =>
+    options?.find(option => option.value === chip)?.label ?? chip;
+  const toValue = (text: string) =>
+    options?.find(
+      option => option.label.toLowerCase() === text.trim().toLowerCase(),
+    )?.value ?? text;
+  const addValues = (values: string[]) => {
+    const next = addMultiTextValues(value, values);
     if (next.length !== value.length) {
       onChange(next);
     }
     setInput('');
   };
 
+  // Commit on submit, split pasted newlines, commas stay literal.
+  const commit = (rawText: string) => {
+    addValues(rawText.split('\n').map(toValue));
+  };
+
   const field = useFilterSuggestions(
     pluginId,
     filterKey,
-    autocomplete ? input : '',
-    option => commit(option.value),
+    hasSuggestions ? input : '',
+    option => addValues([option.value]),
+    options?.filter(option => !value.includes(option.value)),
   );
 
   useEffect(
@@ -224,9 +241,9 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
             >
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`${getString('common.edit')} ${chip}`}
+                accessibilityLabel={`${getString('common.edit')} ${labelOf(chip)}`}
                 onPress={() => {
-                  setInput(chip);
+                  setInput(labelOf(chip));
                   onChange(value.filter(v => v !== chip));
                 }}
                 style={styles.chipLabel}
@@ -236,12 +253,12 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
                   ellipsizeMode="tail"
                   style={{ color: theme.onSecondaryContainer }}
                 >
-                  {chip}
+                  {labelOf(chip)}
                 </Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`${getString('common.remove')} ${chip}`}
+                accessibilityLabel={`${getString('common.remove')} ${labelOf(chip)}`}
                 hitSlop={8}
                 onPress={() => onChange(value.filter(v => v !== chip))}
                 style={styles.chipClose}
@@ -261,6 +278,7 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
         suggestions={field.suggestions}
         onSelect={field.select}
         theme={theme}
+        preferAbove={!!options}
       >
         <TextInput
           testID="multiTextInput"
@@ -280,7 +298,7 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
           }
           value={input}
           onChangeText={text => {
-            if (autocomplete) {
+            if (hasSuggestions) {
               field.onEdit();
             }
             // A newline only arrives via paste, so split it into chips now.
@@ -295,7 +313,7 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
           theme={{ colors: { background: 'transparent' } }}
           outlineColor={theme.onSurface}
           textColor={theme.onSurface}
-          {...(autocomplete
+          {...(hasSuggestions
             ? { onFocus: field.onFocus, onBlur: field.onBlur }
             : {})}
           right={
@@ -657,6 +675,7 @@ const FilterItem: React.FC<FilterItemProps> = ({
         pluginId={pluginId}
         filterKey={filterKey}
         autocomplete={filter.autocomplete}
+        options={filter.options}
         registerDismiss={registerDismiss}
         theme={theme}
         onChange={next =>

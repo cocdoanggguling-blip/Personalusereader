@@ -49,6 +49,7 @@ interface SuggestionPlacementInput {
   contentHeight: number;
   insets: EdgeInsets;
   screen: { height: number; width: number };
+  preferAbove?: boolean;
 }
 
 export interface SuggestionPlacement {
@@ -66,6 +67,7 @@ export const getSuggestionPlacement = ({
   contentHeight,
   insets,
   screen,
+  preferAbove,
 }: SuggestionPlacementInput): SuggestionPlacement => {
   const minLeft = insets.left + HORIZONTAL_MARGIN;
   const maxRight = screen.width - insets.right - HORIZONTAL_MARGIN;
@@ -84,7 +86,9 @@ export const getSuggestionPlacement = ({
   const spaceAbove = Math.max(0, aboveBottom - minTop);
 
   const desiredHeight = Math.min(contentHeight, MAX_SUGGESTIONS_HEIGHT);
-  const opensAbove = spaceBelow < desiredHeight && spaceAbove > spaceBelow;
+  const opensAbove = preferAbove
+    ? spaceAbove >= Math.min(desiredHeight, SUGGESTION_ITEM_HEIGHT * 2)
+    : spaceBelow < desiredHeight && spaceAbove > spaceBelow;
   const maxHeight = Math.min(
     desiredHeight,
     opensAbove ? spaceAbove : spaceBelow,

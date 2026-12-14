@@ -48,6 +48,7 @@ import {
 import { INSTALLED_PLUGINS_KEY } from '@plugins/pluginManager';
 import type { PluginItem } from '@plugins/types';
 import { createFolderBackupSource, type BackupSource } from './backupSource';
+import { TRANSLATION_GEMINI_API_KEY } from '@services/translation/settings';
 
 const APP_STORAGE_URI = 'file://' + ROOT_STORAGE;
 
@@ -339,6 +340,7 @@ export const clearRestoreWorkingFilesAfterRestore = async (
 
 const EXCLUDED_BACKUP_MMKV_KEYS = new Set([
   BACKGROUND_TASKS_STORE_KEY,
+  TRANSLATION_GEMINI_API_KEY,
   OLD_TRACKED_NOVEL_PREFIX,
   SELF_HOST_BACKUP,
   WEBDAV_BACKUP_CONFIG,

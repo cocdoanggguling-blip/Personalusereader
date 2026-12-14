@@ -36,7 +36,13 @@ type OptionsOf<T extends FilterTypes> = T extends WithOptions
 type WithAutocomplete = FilterTypes.TextInput | FilterTypes.MultiText;
 
 type AutocompleteOf<T extends FilterTypes> = T extends WithAutocomplete
-  ? { autocomplete?: boolean }
+  ? {
+      autocomplete?: boolean;
+      /** MultiText only: a fixed tag list, matched as the user types. */
+      options?: T extends FilterTypes.MultiText
+        ? readonly FilterOption[]
+        : never;
+    }
   : object;
 
 export type ValueOfFilter<T extends FilterTypes> = FilterValueMap[T];
