@@ -38,6 +38,7 @@ import {
   getEstimatedSuggestionsHeight,
   getSuggestionPlacement,
   getValueFor,
+  matchFilterOptions,
 } from './filterUtils';
 import { getString } from '@i18n/translations';
 import { ThemeColors } from '@theme/types';
@@ -56,7 +57,6 @@ interface FilterSuggestionOverlayProps {
   suggestions: FilterOption[];
   theme: ThemeColors;
   visible: boolean;
-  preferAbove?: boolean;
 }
 
 /**
@@ -71,7 +71,6 @@ const FilterSuggestionOverlay: React.FC<FilterSuggestionOverlayProps> = ({
   suggestions,
   theme,
   visible,
-  preferAbove,
 }) => {
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
@@ -110,7 +109,6 @@ const FilterSuggestionOverlay: React.FC<FilterSuggestionOverlayProps> = ({
         bottom: Math.max(insets.bottom, keyboardHeight),
       },
       screen: { height: screenHeight, width: screenWidth },
-      preferAbove,
     });
 
   return (
@@ -193,7 +191,6 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
   theme,
 }) => {
   const [input, setInput] = useState('');
-  const hasSuggestions = autocomplete || !!options;
   // With a tag list the chips show labels while the plugin receives values.
   const labelOf = (chip: string) =>
     options?.find(option => option.value === chip)?.label ?? chip;
@@ -217,10 +214,17 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
   const field = useFilterSuggestions(
     pluginId,
     filterKey,
-    hasSuggestions ? input : '',
+    autocomplete && !options ? input : '',
     option => addValues([option.value]),
-    options?.filter(option => !value.includes(option.value)),
   );
+  // A fixed tag list is matched here and drawn in the sheet itself, above the
+  // field, so it doesn't depend on a floating window being placed correctly.
+  const tagSuggestions = options
+    ? matchFilterOptions(
+        options.filter(option => !value.includes(option.value)),
+        input,
+      )
+    : [];
 
   useEffect(
     () => registerDismiss(field.dismiss),
@@ -273,12 +277,31 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
           ))}
         </View>
       ) : null}
+      {tagSuggestions.length > 0 ? (
+        <View style={styles.chips}>
+          {tagSuggestions.map(option => (
+            <Pressable
+              key={option.value}
+              testID="tagSuggestion"
+              accessibilityRole="menuitem"
+              android_ripple={{ color: theme.rippleColor }}
+              onPress={() => addValues([option.value])}
+              style={[
+                styles.chip,
+                styles.suggestionChip,
+                { borderColor: theme.primary },
+              ]}
+            >
+              <Text style={{ color: theme.primary }}>{option.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
       <FilterSuggestionOverlay
         visible={field.isVisible}
         suggestions={field.suggestions}
         onSelect={field.select}
         theme={theme}
-        preferAbove={!!options}
       >
         <TextInput
           testID="multiTextInput"
@@ -298,7 +321,7 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
           }
           value={input}
           onChangeText={text => {
-            if (hasSuggestions) {
+            if (autocomplete) {
               field.onEdit();
             }
             // A newline only arrives via paste, so split it into chips now.
@@ -313,7 +336,7 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
           theme={{ colors: { background: 'transparent' } }}
           outlineColor={theme.onSurface}
           textColor={theme.onSurface}
-          {...(hasSuggestions
+          {...(autocomplete
             ? { onFocus: field.onFocus, onBlur: field.onBlur }
             : {})}
           right={
@@ -325,6 +348,11 @@ const MultiTextFilter: React.FC<MultiTextFilterProps> = ({
           }
         />
       </FilterSuggestionOverlay>
+      {options ? (
+        <Text style={[styles.tagHint, { color: theme.onSurfaceVariant }]}>
+          Ketik huruf, saran muncul di atas (maks. 5)
+        </Text>
+      ) : null}
     </View>
   );
 };
@@ -880,5 +908,7 @@ const styles = StyleSheet.create({
   },
   chipLabel: { flexShrink: 1, minWidth: 0 },
   chipClose: { flexShrink: 0 },
+  suggestionChip: { borderWidth: 1 },
+  tagHint: { fontSize: 12, marginTop: 4 },
   textInput: { width: '100%' },
 });

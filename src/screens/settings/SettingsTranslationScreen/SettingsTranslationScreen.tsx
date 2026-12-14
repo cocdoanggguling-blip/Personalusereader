@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FlatList, ScrollView, StyleSheet } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { useMMKVObject, useMMKVString } from 'react-native-mmkv';
