@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen } from '@test-utils';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { FilterTypes } from '@plugins/types/filterTypes';
 import FilterBottomSheet from '../components/FilterBottomSheet';
 

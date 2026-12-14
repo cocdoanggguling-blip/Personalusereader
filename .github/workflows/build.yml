@@ -102,14 +102,6 @@ jobs:
             --build-type "GitHub Action" \
             --node-env "production"
 
-      - name: Temporary Checks
-        continue-on-error: true
-        env:
-          NODE_ENV: test
-        run: |
-          pnpm exec tsc --noEmit && echo "TSC_OK" || true
-          pnpm exec jest --ci
-
       - name: Generate Native Android Project
         run: |
           pnpm exec expo prebuild \
