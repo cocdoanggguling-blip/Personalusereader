@@ -16,15 +16,22 @@ export interface TtsCharacterFramePosition {
   y: number;
 }
 
+export const TTS_CHARACTER_FRAME_SIZE_MIN = 48;
+export const TTS_CHARACTER_FRAME_SIZE_MAX = 200;
+export const TTS_CHARACTER_FRAME_SIZE_DEFAULT = 72;
+
 export interface TtsCharacterSettings {
   showPhoto: boolean;
   characters: TtsCharacter[];
   framePosition?: TtsCharacterFramePosition;
+  /** Side length of the square photo frame, in dp. */
+  frameSize: number;
 }
 
 const initialTtsCharacterSettings: TtsCharacterSettings = {
   showPhoto: true,
   characters: [],
+  frameSize: TTS_CHARACTER_FRAME_SIZE_DEFAULT,
 };
 
 export const useTtsCharacterSettings = () => {

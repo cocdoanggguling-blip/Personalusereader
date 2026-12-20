@@ -23,7 +23,6 @@ import {
 import TtsCharacterPhoto from './TtsCharacterPhoto';
 import { useTtsCharacterPresence } from '../hooks/useTtsCharacterPresence';
 
-const FRAME_SIZE = 72;
 const EDGE_MARGIN = 8;
 const FADE_DURATION_MS = 180;
 
@@ -61,8 +60,13 @@ const TtsCharacterOverlay = ({
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { reduceAppAnimations = false } = useAppSettings();
-  const { showPhoto, characters, framePosition, setTtsCharacterSettings } =
-    useTtsCharacterSettings();
+  const {
+    showPhoto,
+    characters,
+    framePosition,
+    frameSize,
+    setTtsCharacterSettings,
+  } = useTtsCharacterSettings();
   const character = useTtsCharacterPresence({
     characters,
     enabled: showPhoto,
@@ -91,11 +95,11 @@ const TtsCharacterOverlay = ({
   const bounds = useMemo<Bounds>(
     () => ({
       minX: insets.left + EDGE_MARGIN,
-      maxX: (area?.width ?? 0) - insets.right - FRAME_SIZE - EDGE_MARGIN,
+      maxX: (area?.width ?? 0) - insets.right - frameSize - EDGE_MARGIN,
       minY: insets.top + EDGE_MARGIN,
-      maxY: (area?.height ?? 0) - insets.bottom - FRAME_SIZE - EDGE_MARGIN,
+      maxY: (area?.height ?? 0) - insets.bottom - frameSize - EDGE_MARGIN,
     }),
-    [area, insets.bottom, insets.left, insets.right, insets.top],
+    [area, frameSize, insets.bottom, insets.left, insets.right, insets.top],
   );
   const boundsRef = useRef(bounds);
   const saveRef = useRef(setTtsCharacterSettings);
@@ -186,13 +190,18 @@ const TtsCharacterOverlay = ({
           pointerEvents={visible ? 'auto' : 'none'}
           style={[
             styles.frame,
-            { borderColor: theme.outline, backgroundColor: theme.surface },
+            {
+              borderColor: theme.outline,
+              backgroundColor: theme.surface,
+              width: frameSize,
+              height: frameSize,
+            },
             frameStyle,
           ]}
         >
           <TtsCharacterPhoto
             path={shown.photoPath}
-            iconSize={32}
+            iconSize={Math.round(frameSize * 0.45)}
             style={StyleSheet.absoluteFill}
           />
         </Animated.View>
@@ -208,8 +217,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
-    width: FRAME_SIZE,
-    height: FRAME_SIZE,
     borderCurve: 'continuous',
     borderRadius: 16,
     borderWidth: 1,

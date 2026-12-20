@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { HelperText, TextInput } from 'react-native-paper';
 
-import { Dialog, IconButtonV2 } from '@components';
+import { Dialog, IconButtonV2, Slider } from '@components';
 import {
+  TTS_CHARACTER_FRAME_SIZE_MAX,
+  TTS_CHARACTER_FRAME_SIZE_MIN,
   useTheme,
   useTtsCharacterSettings,
   type TtsCharacter,
@@ -52,7 +54,9 @@ const TtsCharactersModal = ({
   onDismiss,
 }: TtsCharactersModalProps) => {
   const theme = useTheme();
-  const { characters, setTtsCharacterSettings } = useTtsCharacterSettings();
+  const { characters, frameSize, setTtsCharacterSettings } =
+    useTtsCharacterSettings();
+  const [dragSize, setDragSize] = useState<number>();
   const [mode, setMode] = useState<Mode>('list');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState<string>();
@@ -68,6 +72,7 @@ const TtsCharactersModal = ({
     choosePhoto: getString('readerScreen.bottomSheet.ttsCharacterChoosePhoto'),
     changePhoto: getString('readerScreen.bottomSheet.ttsCharacterChangePhoto'),
     empty: getString('readerScreen.bottomSheet.ttsCharactersEmpty'),
+    photoSize: getString('readerScreen.bottomSheet.ttsCharacterPhotoSize'),
   };
 
   const backToList = () => {
@@ -257,6 +262,23 @@ const TtsCharactersModal = ({
   const renderList = () => (
     <>
       <Dialog.Title>{strings.title}</Dialog.Title>
+      <Dialog.Content>
+        <Text style={[styles.sizeLabel, { color: theme.onSurface }]}>
+          {strings.photoSize}: {dragSize ?? frameSize}
+        </Text>
+        <Slider
+          value={frameSize}
+          min={TTS_CHARACTER_FRAME_SIZE_MIN}
+          max={TTS_CHARACTER_FRAME_SIZE_MAX}
+          step={4}
+          accessibilityLabel={strings.photoSize}
+          onValueChange={setDragSize}
+          onSlidingComplete={value => {
+            setDragSize(undefined);
+            setTtsCharacterSettings({ frameSize: value });
+          }}
+        />
+      </Dialog.Content>
       <Dialog.ScrollArea>
         <ScrollView style={styles.list}>
           {characters.length === 0 ? (
@@ -348,6 +370,10 @@ const styles = StyleSheet.create({
   },
   list: {
     maxHeight: 360,
+  },
+  sizeLabel: {
+    fontSize: 14,
+    marginBottom: 4,
   },
   row: {
     alignItems: 'center',

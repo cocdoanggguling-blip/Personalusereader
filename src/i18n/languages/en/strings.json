@@ -793,6 +793,7 @@
       "ttsCharacters": "TTS characters",
       "ttsCharactersDescription": "Photos shown while narration reads a character's name",
       "ttsCharacterPhotoToggle": "Show character photo during TTS",
+      "ttsCharacterPhotoSize": "Photo size",
       "ttsCharacterAdd": "Add character",
       "ttsCharacterEdit": "Edit character",
       "ttsCharacterName": "Character name",

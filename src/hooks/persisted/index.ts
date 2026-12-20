@@ -10,7 +10,12 @@ export {
   useChapterGeneralSettings,
   useChapterReaderSettings,
 } from './useSettings';
-export { useTtsCharacterSettings } from './useTtsCharacters';
+export {
+  TTS_CHARACTER_FRAME_SIZE_DEFAULT,
+  TTS_CHARACTER_FRAME_SIZE_MAX,
+  TTS_CHARACTER_FRAME_SIZE_MIN,
+  useTtsCharacterSettings,
+} from './useTtsCharacters';
 export type {
   TtsCharacter,
   TtsCharacterFramePosition,

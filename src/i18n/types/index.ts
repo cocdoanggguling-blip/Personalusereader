@@ -683,6 +683,7 @@ export interface StringMap {
   'readerScreen.bottomSheet.ttsCharacters': 'string';
   'readerScreen.bottomSheet.ttsCharactersDescription': 'string';
   'readerScreen.bottomSheet.ttsCharacterPhotoToggle': 'string';
+  'readerScreen.bottomSheet.ttsCharacterPhotoSize': 'string';
   'readerScreen.bottomSheet.ttsCharacterAdd': 'string';
   'readerScreen.bottomSheet.ttsCharacterEdit': 'string';
   'readerScreen.bottomSheet.ttsCharacterName': 'string';
