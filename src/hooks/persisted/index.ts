@@ -10,6 +10,12 @@ export {
   useChapterGeneralSettings,
   useChapterReaderSettings,
 } from './useSettings';
+export { useTtsCharacterSettings } from './useTtsCharacters';
+export type {
+  TtsCharacter,
+  TtsCharacterFramePosition,
+  TtsCharacterSettings,
+} from './useTtsCharacters';
 export {
   useFailedRepositoryCount,
   useFilteredAvailablePlugins,

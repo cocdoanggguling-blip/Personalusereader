@@ -15,9 +15,11 @@ import {
   useTheme,
   useChapterGeneralSettings,
   useChapterReaderSettings,
+  useTtsCharacterSettings,
 } from '@hooks/persisted';
 import { getString } from '@i18n/translations';
 import { Chip } from 'react-native-paper';
+import TtsCharactersModal from './TtsCharactersModal';
 
 interface VoicePickerModalProps {
   visible: boolean;
@@ -305,10 +307,12 @@ const TTSTab = ({ scrollRef }: TTSTabProps) => {
     useChapterGeneralSettings();
 
   const { tts, setChapterReaderSettings } = useChapterReaderSettings();
+  const { showPhoto, setTtsCharacterSettings } = useTtsCharacterSettings();
   const [engines, setEngines] = useState<TtsEngine[]>([]);
   const [voices, setVoices] = useState<TtsVoice[]>([]);
   const [engineModalVisible, setEngineModalVisible] = useState(false);
   const [voiceModalVisible, setVoiceModalVisible] = useState(false);
+  const [charactersModalVisible, setCharactersModalVisible] = useState(false);
   const [dragRate, setDragRate] = useState<number>();
   const [dragPitch, setDragPitch] = useState<number>();
 
@@ -449,6 +453,27 @@ const TTSTab = ({ scrollRef }: TTSTabProps) => {
                 }
                 theme={theme}
               />
+
+              <SwitchItem
+                label={getString(
+                  'readerScreen.bottomSheet.ttsCharacterPhotoToggle',
+                )}
+                value={showPhoto}
+                onPress={() =>
+                  setTtsCharacterSettings({ showPhoto: !showPhoto })
+                }
+                theme={theme}
+              />
+
+              <List.Item
+                title={getString('readerScreen.bottomSheet.ttsCharacters')}
+                description={getString(
+                  'readerScreen.bottomSheet.ttsCharactersDescription',
+                )}
+                onPress={() => setCharactersModalVisible(true)}
+                right="chevron-right"
+                theme={theme}
+              />
             </>
           ) : null}
         </View>
@@ -469,6 +494,10 @@ const TTSTab = ({ scrollRef }: TTSTabProps) => {
         voices={voices}
         onSelect={handleVoiceSelect}
         currentVoice={tts?.voice}
+      />
+      <TtsCharactersModal
+        visible={charactersModalVisible}
+        onDismiss={() => setCharactersModalVisible(false)}
       />
     </>
   );

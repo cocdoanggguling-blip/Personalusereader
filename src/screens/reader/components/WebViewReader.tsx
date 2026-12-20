@@ -47,6 +47,7 @@ import useTextModifications from './Hooks/useTextModifications';
 import { buildTtsQueueFromHtml, ttsQueueProgress } from '../utils/ttsQueue';
 import { applyTextModifications } from '@utils/customCode';
 import TtsSleepTimerDialog from './TtsSleepTimerDialog';
+import TtsCharacterOverlay from './TtsCharacterOverlay';
 import {
   ChapterPayload,
   ReaderShellKey,
@@ -1193,6 +1194,11 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({
           }
         }}
         source={source}
+      />
+      <TtsCharacterOverlay
+        state={ttsState}
+        progress={ttsProgress}
+        queueRef={ttsQueueRef}
       />
       <Dialog.Root
         visible={pendingTextAction !== null}
