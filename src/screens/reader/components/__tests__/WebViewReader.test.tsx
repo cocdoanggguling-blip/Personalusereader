@@ -168,6 +168,11 @@ jest.mock('../TtsSleepTimerDialog', () => ({
   default: () => null,
 }));
 
+jest.mock('../TtsCharacterOverlay', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+
 const mockSaveProgress = jest.fn();
 let mockContext: Record<string, unknown>;
 jest.mock('../../ChapterContext', () => ({
