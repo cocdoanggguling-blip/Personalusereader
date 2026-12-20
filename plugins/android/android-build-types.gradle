@@ -34,10 +34,12 @@ android {
         preRelease {
             initWith release
             matchingFallbacks = ["release"]
-            applicationIdSuffix ".preRelease"
+            // Unique id so this fork installs side by side with the official
+            // LNReader (and its Preview build) instead of replacing it.
+            applicationIdSuffix ".personal"
             versionNameSuffix "-pre-release"
             signingConfig signingConfigs.debug
-            resValue "string", "app_name", "LNReader Preview"
+            resValue "string", "app_name", "LNReader Personal"
         }
     }
 }
