@@ -17,7 +17,6 @@ export interface TtsCharacterFramePosition {
 }
 
 export const TTS_CHARACTER_FRAME_SIZE_MIN = 48;
-export const TTS_CHARACTER_FRAME_SIZE_MAX = 200;
 export const TTS_CHARACTER_FRAME_SIZE_DEFAULT = 72;
 
 export interface TtsCharacterSettings {

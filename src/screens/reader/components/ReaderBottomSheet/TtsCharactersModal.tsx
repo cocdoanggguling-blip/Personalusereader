@@ -1,10 +1,16 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { HelperText, TextInput } from 'react-native-paper';
 
 import { Dialog, IconButtonV2, Slider } from '@components';
 import {
-  TTS_CHARACTER_FRAME_SIZE_MAX,
   TTS_CHARACTER_FRAME_SIZE_MIN,
   useTheme,
   useTtsCharacterSettings,
@@ -34,6 +40,8 @@ interface Draft {
 
 type Mode = 'list' | 'form' | 'delete';
 
+const FRAME_SIZE_STEP = 4;
+
 const createCharacterId = () =>
   `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
@@ -57,6 +65,15 @@ const TtsCharactersModal = ({
   const { characters, frameSize, setTtsCharacterSettings } =
     useTtsCharacterSettings();
   const [dragSize, setDragSize] = useState<number>();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  // The longest screen side is enough for the frame to cover the whole screen.
+  const maxFrameSize =
+    TTS_CHARACTER_FRAME_SIZE_MIN +
+    Math.ceil(
+      (Math.max(windowWidth, windowHeight) - TTS_CHARACTER_FRAME_SIZE_MIN) /
+        FRAME_SIZE_STEP,
+    ) *
+      FRAME_SIZE_STEP;
   const [mode, setMode] = useState<Mode>('list');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState<string>();
@@ -269,8 +286,8 @@ const TtsCharactersModal = ({
         <Slider
           value={frameSize}
           min={TTS_CHARACTER_FRAME_SIZE_MIN}
-          max={TTS_CHARACTER_FRAME_SIZE_MAX}
-          step={4}
+          max={maxFrameSize}
+          step={FRAME_SIZE_STEP}
           accessibilityLabel={strings.photoSize}
           onValueChange={setDragSize}
           onSlidingComplete={value => {

@@ -12,7 +12,6 @@ export {
 } from './useSettings';
 export {
   TTS_CHARACTER_FRAME_SIZE_DEFAULT,
-  TTS_CHARACTER_FRAME_SIZE_MAX,
   TTS_CHARACTER_FRAME_SIZE_MIN,
   useTtsCharacterSettings,
 } from './useTtsCharacters';

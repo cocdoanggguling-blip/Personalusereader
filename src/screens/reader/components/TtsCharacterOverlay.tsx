@@ -92,14 +92,35 @@ const TtsCharacterOverlay = ({
   const y = useSharedValue(0);
   const opacity = useSharedValue(0);
 
+  // Square until it reaches a screen edge, then it keeps growing along the
+  // other axis, so the largest sizes fill the whole reader area.
+  const availableWidth = Math.max(
+    0,
+    (area?.width ?? 0) - insets.left - insets.right - EDGE_MARGIN * 2,
+  );
+  const availableHeight = Math.max(
+    0,
+    (area?.height ?? 0) - insets.top - insets.bottom - EDGE_MARGIN * 2,
+  );
+  const frameWidth = Math.min(frameSize, availableWidth);
+  const frameHeight = Math.min(frameSize, availableHeight);
+
   const bounds = useMemo<Bounds>(
     () => ({
       minX: insets.left + EDGE_MARGIN,
-      maxX: (area?.width ?? 0) - insets.right - frameSize - EDGE_MARGIN,
+      maxX: (area?.width ?? 0) - insets.right - frameWidth - EDGE_MARGIN,
       minY: insets.top + EDGE_MARGIN,
-      maxY: (area?.height ?? 0) - insets.bottom - frameSize - EDGE_MARGIN,
+      maxY: (area?.height ?? 0) - insets.bottom - frameHeight - EDGE_MARGIN,
     }),
-    [area, frameSize, insets.bottom, insets.left, insets.right, insets.top],
+    [
+      area,
+      frameHeight,
+      frameWidth,
+      insets.bottom,
+      insets.left,
+      insets.right,
+      insets.top,
+    ],
   );
   const boundsRef = useRef(bounds);
   const saveRef = useRef(setTtsCharacterSettings);
@@ -193,15 +214,15 @@ const TtsCharacterOverlay = ({
             {
               borderColor: theme.outline,
               backgroundColor: theme.surface,
-              width: frameSize,
-              height: frameSize,
+              width: frameWidth,
+              height: frameHeight,
             },
             frameStyle,
           ]}
         >
           <TtsCharacterPhoto
             path={shown.photoPath}
-            iconSize={Math.round(frameSize * 0.45)}
+            iconSize={Math.round(Math.min(frameWidth, frameHeight) * 0.45)}
             style={StyleSheet.absoluteFill}
           />
         </Animated.View>
