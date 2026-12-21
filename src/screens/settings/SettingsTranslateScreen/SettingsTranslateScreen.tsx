@@ -224,13 +224,6 @@ const TranslateSettings = ({ navigation }: TranslateSettingsScreenProps) => {
             </List.SubHeader>
             <TextInput
               {...inputProps}
-              label={getString('translate.baseUrl')}
-              value={settings.aiBaseUrl}
-              keyboardType="url"
-              onChangeText={aiBaseUrl => set({ aiBaseUrl })}
-            />
-            <TextInput
-              {...inputProps}
               label={getString('translate.apiKey')}
               value={settings.aiApiKey}
               secureTextEntry

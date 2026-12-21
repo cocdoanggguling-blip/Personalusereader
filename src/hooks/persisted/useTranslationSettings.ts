@@ -13,7 +13,6 @@ export interface TranslationSettings {
   targetLang: string;
   display: TranslationDisplay;
   autoTranslate: boolean;
-  aiBaseUrl: string;
   aiApiKey: string;
   aiModel: string;
   aiPrompt: string;
@@ -29,7 +28,6 @@ const initialTranslationSettings: TranslationSettings = {
   targetLang: 'id',
   display: 'replace',
   autoTranslate: false,
-  aiBaseUrl: 'https://api.openai.com/v1',
   aiApiKey: '',
   aiModel: '',
   aiPrompt: DEFAULT_AI_PROMPT,

@@ -107,8 +107,10 @@ const microsoftChunk = async (
   }
 };
 
-const aiUrl = (settings: TranslationSettings, path: string) =>
-  settings.aiBaseUrl.trim().replace(/\/+$/, '') + path;
+// Gemini's OpenAI-compatible endpoint, so only an API key is needed.
+const AI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
+
+const aiUrl = (path: string) => AI_BASE_URL + path;
 
 const aiHeaders = (settings: TranslationSettings): Record<string, string> => ({
   'Content-Type': 'application/json',
@@ -148,7 +150,7 @@ const aiChunk = async (
     )}\n\n${AI_FORMAT_RULE}`;
 
   const response = await send(
-    aiUrl(settings, '/chat/completions'),
+    aiUrl('/chat/completions'),
     {
       method: 'POST',
       headers: aiHeaders(settings),
@@ -201,11 +203,11 @@ export const translateChunk = (
 };
 
 export const isAiConfigured = (settings: TranslationSettings) =>
-  !!settings.aiBaseUrl.trim() && !!settings.aiModel.trim();
+  !!settings.aiApiKey.trim() && !!settings.aiModel.trim();
 
 /** Model ids from the server's `/models` list. */
 export const fetchAiModels = async (settings: TranslationSettings) => {
-  const response = await send(aiUrl(settings, '/models'), {
+  const response = await send(aiUrl('/models'), {
     headers: aiHeaders(settings),
   });
   const json = await response.json();
@@ -215,6 +217,7 @@ export const fetchAiModels = async (settings: TranslationSettings) => {
       typeof model === 'string' ? model : (model.id ?? model.name),
     )
     .filter((id): id is string => typeof id === 'string')
+    .map(id => id.replace(/^models\//, ''))
     .sort();
 };
 

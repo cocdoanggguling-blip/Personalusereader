@@ -961,7 +961,6 @@ export interface StringMap {
   'translate.autoTranslate': 'string';
   'translate.autoTranslateDesc': 'string';
   'translate.ai': 'string';
-  'translate.baseUrl': 'string';
   'translate.apiKey': 'string';
   'translate.model': 'string';
   'translate.chooseModel': 'string';
