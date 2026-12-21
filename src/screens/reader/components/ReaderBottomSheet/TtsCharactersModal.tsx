@@ -10,6 +10,7 @@ import {
 import { HelperText, TextInput } from 'react-native-paper';
 
 import { Dialog, IconButtonV2, Slider } from '@components';
+import Switch from '@components/Switch/Switch';
 import {
   TTS_CHARACTER_FRAME_SIZE_MIN,
   useTheme,
@@ -168,6 +169,8 @@ const TtsCharactersModal = ({
       name,
       aliases,
       photoPath: draft.photoPath,
+      // Editing must not switch a character back on.
+      enabled: characters.find(item => item.id === draft.id)?.enabled,
     };
     setTtsCharacterSettings({
       characters: draft.isNew
@@ -182,6 +185,13 @@ const TtsCharactersModal = ({
     }
     backToList();
   };
+
+  const toggle = (id: string) =>
+    setTtsCharacterSettings({
+      characters: characters.map(item =>
+        item.id === id ? { ...item, enabled: item.enabled === false } : item,
+      ),
+    });
 
   const target = characters.find(character => character.id === deleteId);
 
@@ -329,6 +339,11 @@ const TtsCharactersModal = ({
                     </Text>
                   ) : null}
                 </View>
+                <Switch
+                  accessibilityLabel={character.name}
+                  value={character.enabled !== false}
+                  onValueChange={() => toggle(character.id)}
+                />
                 <IconButtonV2
                   name="pencil-outline"
                   accessibilityLabel={getString('common.edit')}

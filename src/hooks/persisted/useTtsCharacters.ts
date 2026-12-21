@@ -8,6 +8,8 @@ export interface TtsCharacter {
   aliases: string[];
   /** Absolute path of the photo copied into the app's own storage. */
   photoPath?: string;
+  /** `false` keeps the photo from showing. Missing means on. */
+  enabled?: boolean;
 }
 
 /** Top-left corner of the photo frame, as fractions of the room it can move in. */

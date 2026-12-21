@@ -32,9 +32,13 @@ export const useTtsCharacterPresence = ({
   progress,
   queueRef,
 }: UseTtsCharacterPresenceParams) => {
+  const activeCharacters = useMemo(
+    () => characters.filter(character => character.enabled !== false),
+    [characters],
+  );
   const matcher = useMemo(
-    () => (enabled ? buildTtsCharacterMatcher(characters) : null),
-    [characters, enabled],
+    () => (enabled ? buildTtsCharacterMatcher(activeCharacters) : null),
+    [activeCharacters, enabled],
   );
   const [presence, setPresence] = useState<TtsCharacterPresence>(
     initialTtsCharacterPresence,
@@ -85,8 +89,9 @@ export const useTtsCharacterPresence = ({
       return null;
     }
     return (
-      characters.find(character => character.id === presence.characterId) ??
-      null
+      activeCharacters.find(
+        character => character.id === presence.characterId,
+      ) ?? null
     );
-  }, [characters, presence.characterId]);
+  }, [activeCharacters, presence.characterId]);
 };
