@@ -202,22 +202,21 @@ export const translateChunk = (
   }
 };
 
-export const isAiConfigured = (settings: TranslationSettings) =>
-  !!settings.aiApiKey.trim() && !!settings.aiModel.trim();
+export const isAiConfigured = (
+  settings: TranslationSettings,
+  needModel = true,
+) => !!settings.aiApiKey.trim() && (!needModel || !!settings.aiModel.trim());
 
-/** Model ids from the server's `/models` list. */
+/** Ids of the models this API key can use to generate text. */
 export const fetchAiModels = async (settings: TranslationSettings) => {
-  const response = await send(aiUrl('/models'), {
-    headers: aiHeaders(settings),
-  });
-  const json = await response.json();
-  const models: any[] = json.data ?? json.models ?? [];
+  const response = await send(
+    'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',
+    { headers: { 'x-goog-api-key': settings.aiApiKey.trim() } },
+  );
+  const models: any[] = (await response.json()).models ?? [];
   return models
-    .map(model =>
-      typeof model === 'string' ? model : (model.id ?? model.name),
-    )
-    .filter((id): id is string => typeof id === 'string')
-    .map(id => id.replace(/^models\//, ''))
+    .filter(model => model.supportedGenerationMethods?.includes('generateContent'))
+    .map(model => String(model.name).replace(/^models\//, ''))
     .sort();
 };
 

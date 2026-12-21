@@ -972,6 +972,7 @@ export interface StringMap {
   'translate.testing': 'string';
   'translate.testSuccess': 'string';
   'translate.aiNotConfigured': 'string';
+  'translate.aiNoKey': 'string';
   'translate.cache': 'string';
   'translate.cacheCount': 'string';
   'translate.clearCache': 'string';

@@ -114,9 +114,14 @@ const TranslateSettings = ({ navigation }: TranslateSettingsScreenProps) => {
   const labelOf = (choices: Choice[], value: string) =>
     choices.find(choice => choice.value === value)?.label ?? value;
 
-  const runAiAction = async (action: () => Promise<void>) => {
-    if (!isAiConfigured(settings)) {
-      setAiResult({ ok: false, text: getString('translate.aiNotConfigured') });
+  const runAiAction = async (action: () => Promise<void>, needModel = true) => {
+    if (!isAiConfigured(settings, needModel)) {
+      setAiResult({
+        ok: false,
+        text: getString(
+          needModel ? 'translate.aiNotConfigured' : 'translate.aiNoKey',
+        ),
+      });
       return;
     }
     setBusy(true);
@@ -142,7 +147,7 @@ const TranslateSettings = ({ navigation }: TranslateSettingsScreenProps) => {
       }
       setModels(list);
       setDialog('model');
-    });
+    }, false);
 
   const testConnection = () =>
     runAiAction(async () => {

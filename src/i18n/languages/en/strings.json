@@ -1137,6 +1137,7 @@
     "testing": "Testing…",
     "testSuccess": "Connection OK: %{sample}",
     "aiNotConfigured": "Enter the API key and the model first",
+    "aiNoKey": "Enter the API key first",
     "cache": "Cache",
     "cacheCount": "%{count} translated paragraphs saved",
     "clearCache": "Clear cache",
