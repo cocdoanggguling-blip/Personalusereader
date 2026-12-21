@@ -39,31 +39,28 @@ export const parseTtsCharacterAliases = (input: string): string[] => {
     });
 };
 
-export type TtsCharacterDraftError =
-  | { type: 'nameRequired' }
-  | { type: 'nameTaken'; name: string };
-
-/** A name or alias must be non-empty and unused by every other character. */
-export const validateTtsCharacterDraft = (
-  draft: Pick<TtsCharacter, 'id' | 'name' | 'aliases'>,
+/**
+ * Turns `id` on. Names may repeat, but only one of the characters that answer
+ * to the same name or alias can be on, so the others are turned off.
+ */
+export const switchOnTtsCharacter = (
   characters: TtsCharacter[],
-): TtsCharacterDraftError | null => {
-  if (!normalizeKey(draft.name)) {
-    return { type: 'nameRequired' };
+  id: string,
+): TtsCharacter[] => {
+  const chosen = characters.find(character => character.id === id);
+  if (!chosen) {
+    return characters;
   }
-  const taken = new Set<string>();
-  for (const other of characters) {
-    if (other.id === draft.id) {
-      continue;
+  const keys = new Set([chosen.name, ...chosen.aliases].map(normalizeKey));
+  return characters.map(character => {
+    if (character.id === id) {
+      return { ...character, enabled: true };
     }
-    for (const name of [other.name, ...other.aliases]) {
-      taken.add(normalizeKey(name));
-    }
-  }
-  const clash = [draft.name, ...draft.aliases].find(name =>
-    taken.has(normalizeKey(name)),
-  );
-  return clash === undefined ? null : { type: 'nameTaken', name: clash };
+    const clashes = [character.name, ...character.aliases].some(name =>
+      keys.has(normalizeKey(name)),
+    );
+    return clashes ? { ...character, enabled: false } : character;
+  });
 };
 
 export interface TtsCharacterMatcher {

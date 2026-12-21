@@ -23,7 +23,7 @@ import { showToast } from '@utils/showToast';
 import TtsCharacterPhoto from '../TtsCharacterPhoto';
 import {
   parseTtsCharacterAliases,
-  validateTtsCharacterDraft,
+  switchOnTtsCharacter,
 } from '../../utils/ttsCharacterMatcher';
 import {
   deleteTtsCharacterPhoto,
@@ -148,17 +148,10 @@ const TtsCharactersModal = ({
     const aliases = parseTtsCharacterAliases(draft.aliases).filter(
       alias => alias.toLowerCase() !== name.toLowerCase(),
     );
-    const problem = validateTtsCharacterDraft(
-      { id: draft.id, name, aliases },
-      characters,
-    );
-    if (problem) {
-      const message =
-        problem.type === 'nameRequired'
-          ? getString('readerScreen.bottomSheet.ttsCharacterNameRequired')
-          : getString('readerScreen.bottomSheet.ttsCharacterNameTaken', {
-              name: problem.name,
-            });
+    if (!name) {
+      const message = getString(
+        'readerScreen.bottomSheet.ttsCharacterNameRequired',
+      );
       setError(message);
       showToast(message);
       return;
@@ -172,10 +165,12 @@ const TtsCharactersModal = ({
       // Editing must not switch a character back on.
       enabled: characters.find(item => item.id === draft.id)?.enabled,
     };
+    const next = draft.isNew
+      ? [...characters, saved]
+      : characters.map(item => (item.id === saved.id ? saved : item));
     setTtsCharacterSettings({
-      characters: draft.isNew
-        ? [...characters, saved]
-        : characters.map(item => (item.id === saved.id ? saved : item)),
+      characters:
+        saved.enabled === false ? next : switchOnTtsCharacter(next, saved.id),
     });
     if (
       draft.originalPhotoPath &&
@@ -186,11 +181,14 @@ const TtsCharactersModal = ({
     backToList();
   };
 
-  const toggle = (id: string) =>
+  const toggle = ({ id, enabled }: TtsCharacter) =>
     setTtsCharacterSettings({
-      characters: characters.map(item =>
-        item.id === id ? { ...item, enabled: item.enabled === false } : item,
-      ),
+      characters:
+        enabled === false
+          ? switchOnTtsCharacter(characters, id)
+          : characters.map(item =>
+              item.id === id ? { ...item, enabled: false } : item,
+            ),
     });
 
   const target = characters.find(character => character.id === deleteId);
@@ -342,7 +340,7 @@ const TtsCharactersModal = ({
                 <Switch
                   accessibilityLabel={character.name}
                   value={character.enabled !== false}
-                  onValueChange={() => toggle(character.id)}
+                  onValueChange={() => toggle(character)}
                 />
                 <IconButtonV2
                   name="pencil-outline"
