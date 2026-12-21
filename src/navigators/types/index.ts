@@ -87,6 +87,7 @@ export type SettingsStackParamList = {
   CustomCode: undefined;
   CodeSnippets: { snippetIndex: number; isJS: boolean } | undefined;
   GenreTaxonomy: undefined;
+  TranslateSettings: undefined;
 };
 
 export type NovelScreenProps = NativeStackScreenProps<
@@ -210,6 +211,10 @@ export type CustomCodeSettingsScreenProps = NativeStackScreenProps<
 export type CodeSnippetsScreenProps = NativeStackScreenProps<
   SettingsStackParamList,
   'CodeSnippets'
+>;
+export type TranslateSettingsScreenProps = NativeStackScreenProps<
+  SettingsStackParamList,
+  'TranslateSettings'
 >;
 
 declare global {

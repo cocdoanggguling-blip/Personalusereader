@@ -38,6 +38,8 @@ import { useChapterContext } from '../ChapterContext';
 import { ReaderSearchResult } from '../types';
 import { useTtsSession } from '../hooks/useTtsSession';
 import useNovelLinkNavigation from '../hooks/useNovelLinkNavigation';
+import type { ChapterTranslationHandlers } from '../hooks/useChapterTranslation';
+import type { TranslationItem } from '@services/translate';
 import type { TtsSettings } from '@modules/nitro-tts';
 import { ChapterInfo } from '@database/types';
 import { Dialog } from '@components/Dialog';
@@ -84,6 +86,7 @@ type WebViewReaderProps = {
   onTouchStart?(): void;
   onSearchResult(result: ReaderSearchResult): void;
   searchTextRef: React.MutableRefObject<string>;
+  translation: ChapterTranslationHandlers;
 };
 
 const onLogMessage = (payload: { nativeEvent: { data: string } }) => {
@@ -207,6 +210,7 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({
   searchTextRef,
   searchVisibleRef,
   hiddenRef,
+  translation,
 }) => {
   const {
     novel,
@@ -846,6 +850,7 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({
               <script src="${assetsUriPrefix}/js/search.js"></script>
               <script src="${assetsUriPrefix}/js/index.js"></script>
               <script src="${assetsUriPrefix}/js/textRemover.js"></script>
+              <script src="${assetsUriPrefix}/js/translate.js"></script>
               <script src="${pluginDir}/custom.js"></script>
               ${
                 shell.customJS
@@ -870,6 +875,7 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({
    * whether the page was just loaded or the chapter swapped into it.
    */
   const afterChapterShown = () => {
+    translation.onChapterShown();
     const searchText = searchTextRef.current.trim();
     webViewRef.current?.injectJavaScript(`
       if (window.reader?.batteryLevel) {
@@ -1158,6 +1164,11 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({
               break;
             case 'text-action':
               eventTextAction(event);
+              break;
+            case 'translate-collect':
+              if (Array.isArray(event.data)) {
+                void translation.onCollected(event.data as TranslationItem[]);
+              }
               break;
             case 'search-result':
               if (event.data && typeof event.data === 'object') {

@@ -27,6 +27,7 @@ import { Drawer } from 'react-native-drawer-layout';
 import { EMPTY_READER_SEARCH_RESULT, ReaderSearchResult } from './types';
 import * as Linking from 'expo-linking';
 import { resolveUrl } from '@services/plugin/fetch';
+import useChapterTranslation from './hooks/useChapterTranslation';
 
 const Chapter = ({ route, navigation }: ChapterScreenProps) => (
   <ChapterContextProvider
@@ -269,6 +270,13 @@ export const ChapterContent = ({
   const shareChapter = useCallback(() => {
     void Share.share({ message: chapterUrl });
   }, [chapterUrl]);
+  const translation = useChapterTranslation(webViewRef);
+  const openTranslateSettings = useCallback(() => {
+    navigation.navigate('MoreStack', {
+      screen: 'SettingsStack',
+      params: { screen: 'TranslateSettings' },
+    });
+  }, [navigation]);
 
   if (error) {
     return (
@@ -307,6 +315,7 @@ export const ChapterContent = ({
           onTouchStart={handleReaderTouchStart}
           onSearchResult={setSearchResult}
           searchTextRef={searchTextRef}
+          translation={translation.handlers}
         />
       )}
       {readerSheetMounted ? (
@@ -329,6 +338,10 @@ export const ChapterContent = ({
             openInWebView={openChapterInWebView}
             openInBrowser={openChapterInBrowser}
             shareChapter={shareChapter}
+            translated={translation.translated}
+            translating={translation.translating}
+            toggleTranslation={translation.toggle}
+            openTranslateSettings={openTranslateSettings}
           />
           {!searchVisible ? (
             <ReaderFooter

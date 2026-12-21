@@ -32,6 +32,10 @@ interface ReaderAppbarProps {
   openInWebView: () => void;
   openInBrowser: () => void;
   shareChapter: () => void;
+  translated: boolean;
+  translating: boolean;
+  toggleTranslation: () => void;
+  openTranslateSettings: () => void;
 }
 
 const fastOutSlowIn = Easing.bezier(0.4, 0.0, 0.2, 1.0);
@@ -51,6 +55,10 @@ const ReaderAppbar = ({
   openInWebView,
   openInBrowser,
   shareChapter,
+  translated,
+  translating,
+  toggleTranslation,
+  openTranslateSettings,
 }: ReaderAppbarProps) => {
   const { chapter, novel, refetch } = useChapterContext();
   const { statusBarHeight } = useNovelLayout();
@@ -183,6 +191,20 @@ const ReaderAppbar = ({
             <Menu.Item
               title={getString('webview.share')}
               onPress={() => runMenuAction(shareChapter)}
+            />
+            <Menu.Item
+              title={getString(
+                translating
+                  ? 'translate.translating'
+                  : translated
+                    ? 'translate.showOriginal'
+                    : 'translate.translate',
+              )}
+              onPress={() => runMenuAction(toggleTranslation)}
+            />
+            <Menu.Item
+              title={getString('translate.settings')}
+              onPress={() => runMenuAction(openTranslateSettings)}
             />
           </Menu>
         ) : null}

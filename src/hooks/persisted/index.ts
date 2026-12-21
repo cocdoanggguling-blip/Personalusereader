@@ -11,6 +11,16 @@ export {
   useChapterReaderSettings,
 } from './useSettings';
 export {
+  DEFAULT_AI_PROMPT,
+  getTranslationSettings,
+  useTranslationSettings,
+} from './useTranslationSettings';
+export type {
+  TranslationDisplay,
+  TranslationProvider,
+  TranslationSettings,
+} from './useTranslationSettings';
+export {
   TTS_CHARACTER_FRAME_SIZE_DEFAULT,
   TTS_CHARACTER_FRAME_SIZE_MIN,
   useTtsCharacterSettings,

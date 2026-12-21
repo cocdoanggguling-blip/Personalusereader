@@ -229,6 +229,7 @@ const ui = () => (
     onPress={jest.fn()}
     onSearchResult={jest.fn()}
     searchTextRef={{ current: '' }}
+    translation={{ onCollected: jest.fn(), onChapterShown: jest.fn() }}
   />
 );
 
