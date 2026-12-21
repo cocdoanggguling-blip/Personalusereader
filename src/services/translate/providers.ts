@@ -59,18 +59,34 @@ const googleChunk = async (
     : Promise.all(texts.map(translate));
 };
 
-let microsoftToken: { value: string; expiresAt: number } | undefined;
+// Microsoft's Edge translate service turns away requests that do not look like
+// they come from the browser.
+const EDGE_USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0';
 
-const getMicrosoftToken = async () => {
-  if (!microsoftToken || microsoftToken.expiresAt < Date.now()) {
-    const response = await send('https://edge.microsoft.com/translate/auth');
-    microsoftToken = {
-      value: (await response.text()).trim(),
-      // The token lasts ten minutes.
-      expiresAt: Date.now() + 8 * 60 * 1000,
-    };
+let microsoftToken: { value: string; expiresAt: number } | undefined;
+let microsoftTokenRequest: Promise<string> | undefined;
+
+const getMicrosoftToken = () => {
+  if (microsoftToken && microsoftToken.expiresAt > Date.now()) {
+    return Promise.resolve(microsoftToken.value);
   }
-  return microsoftToken.value;
+  // Chunks are translated in parallel; they all wait for the same request.
+  if (!microsoftTokenRequest) {
+    microsoftTokenRequest = send('https://edge.microsoft.com/translate/auth', {
+      headers: { 'User-Agent': EDGE_USER_AGENT },
+    })
+      .then(async response => {
+        const value = (await response.text()).trim().replace(/^"|"$/g, '');
+        // The token lasts ten minutes.
+        microsoftToken = { value, expiresAt: Date.now() + 8 * 60 * 1000 };
+        return value;
+      })
+      .finally(() => {
+        microsoftTokenRequest = undefined;
+      });
+  }
+  return microsoftTokenRequest;
 };
 
 const microsoftCode = (code: string) =>
@@ -91,6 +107,7 @@ const microsoftChunk = async (
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'User-Agent': EDGE_USER_AGENT,
           Authorization: `Bearer ${await getMicrosoftToken()}`,
         },
         body: JSON.stringify(texts.map(Text => ({ Text }))),
