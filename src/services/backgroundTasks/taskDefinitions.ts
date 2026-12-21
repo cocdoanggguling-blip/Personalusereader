@@ -17,6 +17,7 @@ const MULTIPLICABLE_TASKS: BackgroundTask['name'][] = [
   'IMPORT_EPUB',
   'EXPORT_EPUB',
   'MIGRATE_NOVEL',
+  'TRANSLATE_CHAPTERS',
 ];
 
 const BACKGROUND_TASK_QUEUE_PREFIX = 'lnreader-background-task';
@@ -182,6 +183,10 @@ export const getBackgroundTaskTitle = (task: BackgroundTask) => {
   switch (task.name) {
     case 'DOWNLOAD_CHAPTER':
       return `${getString('notifications.DOWNLOAD_CHAPTER')}: ${
+        task.data.novelName
+      }`;
+    case 'TRANSLATE_CHAPTERS':
+      return `${getString('notifications.TRANSLATE_CHAPTERS')}: ${
         task.data.novelName
       }`;
     case 'IMPORT_EPUB':

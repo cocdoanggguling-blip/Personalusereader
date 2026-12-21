@@ -156,6 +156,7 @@ object BackgroundTaskScheduler {
         "S3_RESTORE",
         "MIGRATE_NOVEL",
         "DOWNLOAD_CHAPTER",
+        "TRANSLATE_CHAPTERS",
     )
 
     private const val LIBRARY_UPDATE_TASK_TYPE = "UPDATE_LIBRARY"

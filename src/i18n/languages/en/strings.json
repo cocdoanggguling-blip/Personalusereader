@@ -961,6 +961,7 @@
     "LOCAL_BACKUP": "Local Backup",
     "LOCAL_RESTORE": "Local Restore",
     "MIGRATE_NOVEL": "Migrating Novel",
+    "TRANSLATE_CHAPTERS": "Translating chapters",
     "DOWNLOAD_CHAPTER": "Downloading Chapter",
     "chapterDownloadFailed": "Chapter download failed for %{novelName}",
     "taskQueued": "%{task} queued",
@@ -1140,6 +1141,10 @@
     "cache": "Cache",
     "cacheCount": "%{count} translated paragraphs saved",
     "clearCache": "Clear cache",
-    "cacheCleared": "Cache cleared"
+    "cacheCleared": "Cache cleared",
+    "chaptersTitle": "Translate chapters",
+    "chaptersMessage": "%{count} selected · %{provider} → %{language}. The downloaded text is replaced by the translation, and the original is kept.",
+    "restoreOriginal": "Restore original",
+    "restored": "Restored %{count} chapters"
   }
 }

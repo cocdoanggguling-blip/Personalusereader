@@ -105,7 +105,8 @@ export type BackgroundTask =
     }
   | { name: 'LOCAL_RESTORE'; data: { sourceUri: string } }
   | { name: 'MIGRATE_NOVEL'; data: MigrateNovelData }
-  | DownloadChapterTask;
+  | DownloadChapterTask
+  | TranslateChaptersTask;
 
 export type DownloadChapterTask = {
   name: 'DOWNLOAD_CHAPTER';
@@ -121,6 +122,16 @@ export type DownloadChapterTask = {
      * per-novel queue identity was introduced.
      */
     novelId?: number;
+    chapters: ChapterDownload[];
+  };
+};
+
+export type TranslateChaptersTask = {
+  name: 'TRANSLATE_CHAPTERS';
+  data: {
+    novelName: string;
+    novelId: number;
+    pluginId: string;
     chapters: ChapterDownload[];
   };
 };

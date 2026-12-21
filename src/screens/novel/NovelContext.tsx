@@ -5,6 +5,7 @@ import React, {
   useMemo,
   useRef,
 } from 'react';
+import { DeviceEventEmitter } from 'react-native';
 import { RouteProp } from '@react-navigation/native';
 import { useStore } from 'zustand';
 import { ReaderStackParamList } from '@navigators/types';
@@ -18,6 +19,7 @@ import {
   NovelStoreState,
 } from '@hooks/persisted/useNovel/store/novelStore.types';
 import { NovelInfo } from '@database/types';
+import { CHAPTER_TEXT_CHANGED } from '@services/translate/events';
 import { createStore } from '@hooks/persisted/useNovel/store/createStore';
 
 type Props = {
@@ -75,6 +77,15 @@ export function NovelContextProvider({ children, route }: Props) {
     if (!actions.bootstrapNovelSync()) {
       void actions.bootstrapNovel();
     }
+  }, [novelStore]);
+
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener(
+      CHAPTER_TEXT_CHANGED,
+      (chapterId: number) =>
+        novelStore.getState().actions.chapterTextCache.remove(chapterId),
+    );
+    return () => subscription.remove();
   }, [novelStore]);
 
   const gcHandleRef = useRef<{ cancel: () => void } | null>(null);

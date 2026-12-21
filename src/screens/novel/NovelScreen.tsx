@@ -33,6 +33,8 @@ import {
   getPageChapterIds,
   getPageChapters,
 } from '@database/queries/ChapterQueries';
+import TranslateChaptersDialog from './components/TranslateChaptersDialog';
+import { useTranslateSelection } from './hooks/useTranslateSelection';
 
 const Novel = ({ route, navigation }: NovelScreenProps) => {
   const novel = useNovelValue('novel');
@@ -127,6 +129,27 @@ const Novel = ({ route, navigation }: NovelScreenProps) => {
     selectedIds: selected,
     selectedChapters,
   });
+  const translation = useTranslateSelection(novel, selected, clearSelection);
+  const canTranslate =
+    selected.length > selectedChapters.length ||
+    selectedChapters.some(chapter => chapter.isDownloaded);
+  const actions = useMemo(
+    () =>
+      canTranslate
+        ? [
+            { icon: 'translate' as const, onPress: translation.open },
+            ...selectionActions,
+          ]
+        : selectionActions,
+    [canTranslate, selectionActions, translation.open],
+  );
+  const openTranslateSettings = useCallback(() => {
+    translation.dismiss();
+    navigation.navigate('MoreStack', {
+      screen: 'SettingsStack',
+      params: { screen: 'TranslateSettings' },
+    });
+  }, [navigation, translation]);
   const downloadNextUnreadChapters = useCallback(
     (amount: number) =>
       void downloadAvailableChapters(amount, { unreadOnly: true }),
@@ -251,7 +274,7 @@ const Novel = ({ route, navigation }: NovelScreenProps) => {
         ) : null}
 
         <Portal>
-          <Actionbar active={selected.length > 0} actions={selectionActions} />
+          <Actionbar active={selected.length > 0} actions={actions} />
           <Snackbar
             visible={deleteDownloadsSnackbar.value}
             onDismiss={deleteDownloadsSnackbar.setFalse}
@@ -262,6 +285,14 @@ const Novel = ({ route, navigation }: NovelScreenProps) => {
             {getString('novelScreen.deleteMessage')}
           </Snackbar>
         </Portal>
+        <TranslateChaptersDialog
+          visible={translation.visible}
+          count={selected.length}
+          onDismiss={translation.dismiss}
+          onTranslate={translation.translate}
+          onRestore={translation.restore}
+          onOpenSettings={openTranslateSettings}
+        />
         <Portal>
           {novel ? (
             <>

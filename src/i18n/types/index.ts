@@ -826,6 +826,7 @@ export interface StringMap {
   'notifications.LOCAL_BACKUP': 'string';
   'notifications.LOCAL_RESTORE': 'string';
   'notifications.MIGRATE_NOVEL': 'string';
+  'notifications.TRANSLATE_CHAPTERS': 'string';
   'notifications.DOWNLOAD_CHAPTER': 'string';
   'notifications.chapterDownloadFailed': 'string';
   'notifications.taskQueued': 'string';
@@ -976,4 +977,8 @@ export interface StringMap {
   'translate.cacheCount': 'string';
   'translate.clearCache': 'string';
   'translate.cacheCleared': 'string';
+  'translate.chaptersTitle': 'string';
+  'translate.chaptersMessage': 'string';
+  'translate.restoreOriginal': 'string';
+  'translate.restored': 'string';
 }
