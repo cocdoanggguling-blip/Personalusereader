@@ -14,14 +14,12 @@ const BLOCK = new Set(
 
 const collectText = (nodes: ChapterNode[], found: TextNode[]) => {
   for (const node of nodes) {
-    if (DomUtils.isText(node)) {
+    // Checked by shape: this `domutils` does not export `isText` and friends.
+    if (node.nodeType === 3 && 'data' in node) {
       if (/\p{L}/u.test(node.data)) {
         found.push(node);
       }
-    } else if (
-      DomUtils.hasChildren(node) &&
-      !(DomUtils.isTag(node) && SKIP.has(node.name))
-    ) {
+    } else if ('children' in node && !('name' in node && SKIP.has(node.name))) {
       collectText(node.children, found);
     }
   }
@@ -30,7 +28,7 @@ const collectText = (nodes: ChapterNode[], found: TextNode[]) => {
 /** The block a text belongs to, or the text itself when it is in none. */
 const blockOf = (node: TextNode): ChapterNode => {
   let current: ChapterNode['parent'] = node.parent;
-  while (current && DomUtils.isTag(current)) {
+  while (current && 'name' in current) {
     if (BLOCK.has(current.name)) {
       return current;
     }

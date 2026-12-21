@@ -285,14 +285,16 @@ const Novel = ({ route, navigation }: NovelScreenProps) => {
             {getString('novelScreen.deleteMessage')}
           </Snackbar>
         </Portal>
-        <TranslateChaptersDialog
-          visible={translation.visible}
-          count={selected.length}
-          onDismiss={translation.dismiss}
-          onTranslate={translation.translate}
-          onRestore={translation.restore}
-          onOpenSettings={openTranslateSettings}
-        />
+        {translation.visible ? (
+          <TranslateChaptersDialog
+            visible
+            count={selected.length}
+            onDismiss={translation.dismiss}
+            onTranslate={translation.translate}
+            onRestore={translation.restore}
+            onOpenSettings={openTranslateSettings}
+          />
+        ) : null}
         <Portal>
           {novel ? (
             <>

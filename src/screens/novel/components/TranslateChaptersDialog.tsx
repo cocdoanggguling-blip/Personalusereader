@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Dialog } from '@components';
 import { useTranslationSettings } from '@hooks/persisted/useTranslationSettings';
 import { getString } from '@i18n/translations';
