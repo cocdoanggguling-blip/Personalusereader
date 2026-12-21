@@ -215,7 +215,9 @@ export const fetchAiModels = async (settings: TranslationSettings) => {
   );
   const models: any[] = (await response.json()).models ?? [];
   return models
-    .filter(model => model.supportedGenerationMethods?.includes('generateContent'))
+    .filter(model =>
+      model.supportedGenerationMethods?.includes('generateContent'),
+    )
     .map(model => String(model.name).replace(/^models\//, ''))
     .sort();
 };

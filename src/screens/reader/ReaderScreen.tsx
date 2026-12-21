@@ -23,6 +23,7 @@ import { BottomSheetRef } from '@components/BottomSheet/BottomSheet';
 import { useBackHandler } from '@hooks/index';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Keyboard, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Text } from 'react-native-paper';
 import { Drawer } from 'react-native-drawer-layout';
 import { EMPTY_READER_SEARCH_RESULT, ReaderSearchResult } from './types';
 import * as Linking from 'expo-linking';
@@ -116,7 +117,7 @@ export const ChapterContent = ({
   navigation,
   openDrawer,
 }: ChapterContentProps) => {
-  const { left, right } = useSafeAreaInsets();
+  const { top, left, right } = useSafeAreaInsets();
   const {
     novel,
     chapter,
@@ -318,6 +319,25 @@ export const ChapterContent = ({
           translation={translation.handlers}
         />
       )}
+      {translation.translating ? (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.translating,
+            { top: top + 72, backgroundColor: theme.secondaryContainer },
+          ]}
+        >
+          <ActivityIndicator size={16} color={theme.onSecondaryContainer} />
+          <Text
+            style={[
+              styles.translatingText,
+              { color: theme.onSecondaryContainer },
+            ]}
+          >
+            {getString('translate.translatingChapter')}
+          </Text>
+        </View>
+      ) : null}
       {readerSheetMounted ? (
         <ReaderBottomSheetV2 bottomSheetRef={readerSheetRef} />
       ) : null}
@@ -360,4 +380,16 @@ export default Chapter;
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  translating: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    borderRadius: 16,
+    elevation: 4,
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    position: 'absolute',
+  },
+  translatingText: { fontSize: 13 },
 });

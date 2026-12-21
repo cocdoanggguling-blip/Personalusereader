@@ -1109,6 +1109,7 @@
     "translate": "Translate",
     "showOriginal": "Show original",
     "translating": "Translating… tap to cancel",
+    "translatingChapter": "Translating chapter…",
     "nothingToTranslate": "Nothing to translate",
     "failed": "Translation failed: %{message}",
     "settings": "Translate settings",

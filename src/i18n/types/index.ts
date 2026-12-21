@@ -944,6 +944,7 @@ export interface StringMap {
   'translate.translate': 'string';
   'translate.showOriginal': 'string';
   'translate.translating': 'string';
+  'translate.translatingChapter': 'string';
   'translate.nothingToTranslate': 'string';
   'translate.failed': 'string';
   'translate.settings': 'string';
