@@ -286,7 +286,9 @@ const TranslateSettings = ({ navigation }: TranslateSettingsScreenProps) => {
                 disabled={busy}
                 onPress={testConnection}
               >
-                {getString(busy ? 'translate.testing' : 'translate.testConnection')}
+                {getString(
+                  busy ? 'translate.testing' : 'translate.testConnection',
+                )}
               </Button>
             </View>
             {aiResult ? (

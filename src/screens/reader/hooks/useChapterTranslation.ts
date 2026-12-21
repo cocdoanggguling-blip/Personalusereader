@@ -20,7 +20,8 @@ export default function useChapterTranslation(
   const runRef = useRef(0);
 
   const inject = useCallback(
-    (script: string) => webViewRef.current?.injectJavaScript(`${script}; true;`),
+    (script: string) =>
+      webViewRef.current?.injectJavaScript(`${script}; true;`),
     [webViewRef],
   );
 

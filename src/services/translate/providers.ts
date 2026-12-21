@@ -54,7 +54,9 @@ const googleChunk = async (
   // One request for the whole chunk, one paragraph per line. If the lines do
   // not come back one for one, each paragraph is translated on its own.
   const lines = (await translate(texts.join('\n'))).split('\n');
-  return lines.length === texts.length ? lines : Promise.all(texts.map(translate));
+  return lines.length === texts.length
+    ? lines
+    : Promise.all(texts.map(translate));
 };
 
 let microsoftToken: { value: string; expiresAt: number } | undefined;
@@ -140,7 +142,10 @@ const aiChunk = async (
       : getLanguageName(settings.sourceLang);
   const system = `${settings.aiPrompt
     .replaceAll('{source}', source)
-    .replaceAll('{target}', getLanguageName(settings.targetLang))}\n\n${AI_FORMAT_RULE}`;
+    .replaceAll(
+      '{target}',
+      getLanguageName(settings.targetLang),
+    )}\n\n${AI_FORMAT_RULE}`;
 
   const response = await send(
     aiUrl(settings, '/chat/completions'),
@@ -206,7 +211,9 @@ export const fetchAiModels = async (settings: TranslationSettings) => {
   const json = await response.json();
   const models: any[] = json.data ?? json.models ?? [];
   return models
-    .map(model => (typeof model === 'string' ? model : (model.id ?? model.name)))
+    .map(model =>
+      typeof model === 'string' ? model : (model.id ?? model.name),
+    )
     .filter((id): id is string => typeof id === 'string')
     .sort();
 };
