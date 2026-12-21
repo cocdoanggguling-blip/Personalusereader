@@ -160,54 +160,57 @@ const ReaderAppbar = ({
           color={bookmarked ? theme.primary : theme.onSurface}
           theme={theme}
         />
-        {!novel.isLocal ? (
-          <Menu
-            visible={menuVisible}
-            onDismiss={() => setMenuVisible(false)}
-            anchor={
-              <IconButtonV2
-                accessibilityLabel={getString('common.moreOptions')}
-                name="dots-vertical"
-                size={24}
-                padding={12}
-                onPress={() => setMenuVisible(true)}
-                color={theme.onSurface}
-                theme={theme}
+        <Menu
+          visible={menuVisible}
+          onDismiss={() => setMenuVisible(false)}
+          anchor={
+            <IconButtonV2
+              accessibilityLabel={getString('common.moreOptions')}
+              name="dots-vertical"
+              size={24}
+              padding={12}
+              onPress={() => setMenuVisible(true)}
+              color={theme.onSurface}
+              theme={theme}
+            />
+          }
+        >
+          <Menu.Item
+            title={getString('webview.refresh')}
+            onPress={() => runMenuAction(refetch)}
+          />
+          {/* Local (imported) novels have no web page to open or share. */}
+          {!novel.isLocal ? (
+            <>
+              <Menu.Item
+                title={getString('webview.openInWebView')}
+                onPress={() => runMenuAction(openInWebView)}
               />
-            }
-          >
-            <Menu.Item
-              title={getString('webview.refresh')}
-              onPress={() => runMenuAction(refetch)}
-            />
-            <Menu.Item
-              title={getString('webview.openInWebView')}
-              onPress={() => runMenuAction(openInWebView)}
-            />
-            <Menu.Item
-              title={getString('webview.openInBrowser')}
-              onPress={() => runMenuAction(openInBrowser)}
-            />
-            <Menu.Item
-              title={getString('webview.share')}
-              onPress={() => runMenuAction(shareChapter)}
-            />
-            <Menu.Item
-              title={getString(
-                translating
-                  ? 'translate.translating'
-                  : translated
-                    ? 'translate.showOriginal'
-                    : 'translate.translate',
-              )}
-              onPress={() => runMenuAction(toggleTranslation)}
-            />
-            <Menu.Item
-              title={getString('translate.settings')}
-              onPress={() => runMenuAction(openTranslateSettings)}
-            />
-          </Menu>
-        ) : null}
+              <Menu.Item
+                title={getString('webview.openInBrowser')}
+                onPress={() => runMenuAction(openInBrowser)}
+              />
+              <Menu.Item
+                title={getString('webview.share')}
+                onPress={() => runMenuAction(shareChapter)}
+              />
+            </>
+          ) : null}
+          <Menu.Item
+            title={getString(
+              translating
+                ? 'translate.translating'
+                : translated
+                  ? 'translate.showOriginal'
+                  : 'translate.translate',
+            )}
+            onPress={() => runMenuAction(toggleTranslation)}
+          />
+          <Menu.Item
+            title={getString('translate.settings')}
+            onPress={() => runMenuAction(openTranslateSettings)}
+          />
+        </Menu>
       </View>
       {searchVisible ? (
         <ReaderSearchbar
