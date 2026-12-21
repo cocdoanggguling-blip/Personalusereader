@@ -3,7 +3,7 @@ import { getMMKVObject } from '@utils/mmkv/mmkv';
 
 export const TRANSLATION_SETTINGS = 'TRANSLATION_SETTINGS';
 
-export type TranslationProvider = 'google' | 'microsoft' | 'ai';
+export type TranslationProvider = 'google' | 'microsoft' | 'yandex' | 'ai';
 export type TranslationDisplay = 'replace' | 'dual';
 
 export interface TranslationSettings {

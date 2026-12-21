@@ -97,6 +97,7 @@ const TranslateSettings = ({ navigation }: TranslateSettingsScreenProps) => {
   const providers: Choice[] = [
     { value: 'google', label: getString('translate.providerGoogle') },
     { value: 'microsoft', label: getString('translate.providerMicrosoft') },
+    { value: 'yandex', label: getString('translate.providerYandex') },
     { value: 'ai', label: getString('translate.providerAi') },
   ];
   const displays: Choice[] = [

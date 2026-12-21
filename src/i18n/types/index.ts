@@ -951,6 +951,7 @@ export interface StringMap {
   'translate.provider': 'string';
   'translate.providerGoogle': 'string';
   'translate.providerMicrosoft': 'string';
+  'translate.providerYandex': 'string';
   'translate.providerAi': 'string';
   'translate.language': 'string';
   'translate.sourceLanguage': 'string';

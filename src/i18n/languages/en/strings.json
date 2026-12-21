@@ -1116,6 +1116,7 @@
     "provider": "Provider",
     "providerGoogle": "Google (no API key)",
     "providerMicrosoft": "Microsoft (no API key)",
+    "providerYandex": "Yandex (no API key)",
     "providerAi": "AI (API key)",
     "language": "Language",
     "sourceLanguage": "Source language",

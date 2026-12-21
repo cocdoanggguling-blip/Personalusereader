@@ -15,6 +15,7 @@ interface TranslateChaptersDialogProps {
 const providerLabels = {
   google: 'translate.providerGoogle',
   microsoft: 'translate.providerMicrosoft',
+  yandex: 'translate.providerYandex',
   ai: 'translate.providerAi',
 } as const;
 

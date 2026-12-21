@@ -129,6 +129,51 @@ const AI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
 
 const aiUrl = (path: string) => AI_BASE_URL + path;
 
+const yandexSession = Array.from({ length: 32 }, () =>
+  Math.floor(Math.random() * 16).toString(16),
+).join('');
+
+const yandexCode = (code: string) => (code.startsWith('zh') ? 'zh' : code);
+
+// The endpoint Yandex's Android app uses: free, and it needs no key.
+const yandexChunk = async (
+  texts: string[],
+  { sourceLang, targetLang }: TranslationSettings,
+): Promise<string[]> => {
+  const lang =
+    sourceLang === 'auto'
+      ? yandexCode(targetLang)
+      : `${yandexCode(sourceLang)}-${yandexCode(targetLang)}`;
+  const translate = async (items: string[]) => {
+    const response = await send(
+      `https://translate.yandex.net/api/v1/tr.json/translate?id=${yandexSession}-0-0&srv=android`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        },
+        body: [
+          `lang=${lang}`,
+          'format=text',
+          ...items.map(item => `text=${encodeURIComponent(item)}`),
+        ].join('&'),
+      },
+    );
+    const json = await response.json();
+    if (json?.code !== 200 || !Array.isArray(json.text)) {
+      throw new Error(
+        `HTTP ${json?.code ?? ''} ${json?.message ?? 'Unexpected reply from Yandex'}`.trim(),
+      );
+    }
+    return json.text as string[];
+  };
+
+  const translations = await translate(texts);
+  return translations.length === texts.length
+    ? translations
+    : Promise.all(texts.map(async text => (await translate([text])).join('')));
+};
+
 const aiHeaders = (settings: TranslationSettings): Record<string, string> => ({
   'Content-Type': 'application/json',
   ...(settings.aiApiKey.trim() && {
@@ -212,6 +257,8 @@ export const translateChunk = (
   switch (settings.provider) {
     case 'microsoft':
       return microsoftChunk(texts, settings);
+    case 'yandex':
+      return yandexChunk(texts, settings);
     case 'ai':
       return aiChunk(texts, settings);
     default:
